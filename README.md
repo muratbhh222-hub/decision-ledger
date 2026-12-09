@@ -17,7 +17,7 @@ Decision Ledger catches those decisions as they are written and keeps them finda
   its reason and the issue it came from — and says plainly when nothing was recorded instead of
   guessing.
 - **Warns before you undo a decision.** Open any issue and the panel shows earlier decisions this
-  issue touches ("Move billing to MongoDB" → *you decided on Postgres in DEV-3 because billing needs
+  issue touches ("Move billing to MongoDB" → *you decided on Postgres in DEV-1 because billing needs
   joins*). Rovo can run the same check on any proposal.
 - **Reusable by other agents.** `find-decisions`, `check-conflicts` and `log-decision` are Rovo
   actions, so any other agent can ask the ledger "was this already decided?".
