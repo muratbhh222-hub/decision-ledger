@@ -1,6 +1,6 @@
 # Devpost submission: Decision Ledger
 
-Copy each block into the matching Devpost field. Lines in `[brackets]` still need a real link.
+Copy each block into the matching Devpost field. Lines in `[brackets]` still need a real link. The installation link: developer console > Decision Ledger > Distribution > copy icon next to "Installation link".
 
 ---
 
@@ -95,7 +95,7 @@ Decision Ledger is a Forge app that integrates with Jira (comment trigger, issue
 
 ## Testing instructions for judges
 
-1. Install the app with this link: `[installation link from the developer console, "Start sharing your app"]`
+1. Install the app on a Jira site with this link: `[installation link: copy it from the developer console]`
 2. Open any Jira issue and write a comment such as:
    *Decision: use Postgres instead of MongoDB because billing needs joins across invoices and customers.*
 3. Open the **Decision Ledger** panel (app icon under the issue title). The decision appears with its reason.
@@ -106,4 +106,4 @@ Decision Ledger is a Forge app that integrates with Jira (comment trigger, issue
 ## Links
 
 - Demo video (YouTube, public, under 5 minutes): `[link]`
-- Source code: `[GitHub link]`
+- Source code: https://github.com/muratbhh222-hub/decision-ledger
