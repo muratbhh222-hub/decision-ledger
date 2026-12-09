@@ -2,7 +2,8 @@ modules:
   rovo:agent:
     - key: decision-ledger-agent
       name: Decision Ledger
-      description: Remembers why your team decided things in Jira and warns before you undo a past decision.
+      description: Remembers why your team decided things in Jira and warns before you
+        undo a past decision.
       prompt: resource:agent-prompt;prompt.txt
       conversationStarters:
         - Why did we decide on our current approach here?
@@ -31,7 +32,8 @@ modules:
           title: Project key
           type: string
           required: false
-          description: Jira project key to search in, e.g. DEV. Leave empty to use the current issue's project.
+          description: Jira project key to search in, e.g. DEV. Leave empty to use the
+            current issue's project.
         issueKey:
           title: Issue key
           type: string
@@ -132,4 +134,4 @@ permissions:
 app:
   runtime:
     name: nodejs24.x
-  id: "ari:cloud:ecosystem::app/REPLACE-WITH-forge-register"
+  id: ari:cloud:ecosystem::app/ab46bc8b-f3ca-4e08-b7c8-b574f0048655
