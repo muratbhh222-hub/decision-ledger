@@ -21,6 +21,7 @@ const fakePort = (comments: Array<{ id: string; text: string }> = [], issueText 
     all: async () => values(),
     comments: async () => comments.map((c) => ({ ...c, authorAccountId: 'u1', created: '2026-11-02T09:00:00.000Z' })),
     issueText: async () => issueText,
+    commentText: async (_issueKey, commentId) => comments.find((c) => c.id === commentId)?.text ?? '',
     comment: async (issueKey, text) => void posted.push(`${issueKey}: ${text}`),
   };
 };
@@ -49,6 +50,13 @@ describe('handleCommentEvent', () => {
     expect(await handleCommentEvent(port, commentEvent(adf('LGTM')), adfToText)).toBe('ignored');
     expect(await handleCommentEvent(port, commentEvent(adf('Decision: ship it now'), { selfGenerated: true }), adfToText)).toBe('ignored');
     expect(port.store.size).toBe(0);
+  });
+
+  it('loads the comment from Jira when the event carries no body', async () => {
+    const withComment = fakePort([{ id: '501', text: 'We decided to drop IE11 support because usage is under 0.1%.' }]);
+    const outcome = await handleCommentEvent(withComment, commentEvent(undefined), adfToText);
+    expect(outcome).toBe('stored');
+    expect([...withComment.store.values()][0].rationale).toBe('usage is under 0.1%.');
   });
 
   it('removes the entry when an edit takes the decision back', async () => {

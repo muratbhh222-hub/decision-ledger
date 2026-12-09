@@ -10,7 +10,7 @@ import {
   type CommentEvent,
   type LedgerPort,
 } from './core/ledger';
-import { addComment, fetchComments, fetchIssueText } from './jira';
+import { addComment, fetchComments, fetchCommentText, fetchIssueText } from './jira';
 import { allDecisions, decisionsForIssue, decisionsForProject, deleteDecision, saveDecision } from './storage';
 
 const port: LedgerPort = {
@@ -21,6 +21,7 @@ const port: LedgerPort = {
   all: allDecisions,
   comments: fetchComments,
   issueText: fetchIssueText,
+  commentText: fetchCommentText,
   comment: addComment,
 };
 
@@ -51,7 +52,8 @@ const logError = (where: string, error: unknown): void => {
 
 export const onComment = async (event: CommentEvent): Promise<void> => {
   try {
-    await handleCommentEvent(port, event, adfToText);
+    const outcome = await handleCommentEvent(port, event, adfToText);
+    console.info(`[decision-ledger] comment ${event.comment?.id ?? '?'} on ${event.issue?.key ?? '?'}: ${outcome}`);
   } catch (error) {
     logError('comment trigger', error);
   }

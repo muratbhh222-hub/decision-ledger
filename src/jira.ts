@@ -61,3 +61,12 @@ export const addComment = async (issueKey: string, text: string): Promise<void> 
   });
   await ensureOk(response, `Commenting on ${issueKey}`);
 };
+
+export const fetchCommentText = async (issueKey: string, commentId: string): Promise<string> => {
+  const response = await api
+    .asApp()
+    .requestJira(route`/rest/api/3/issue/${issueKey}/comment/${commentId}`, { headers: { Accept: 'application/json' } });
+  await ensureOk(response, `Reading comment ${commentId} on ${issueKey}`);
+  const comment = (await response.json()) as RawComment;
+  return adfToText(comment.body);
+};

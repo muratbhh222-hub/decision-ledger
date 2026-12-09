@@ -14,6 +14,8 @@ export type LedgerPort = {
     issueKey: string,
   ) => Promise<ReadonlyArray<{ id: string; text: string; authorAccountId: string | null; created: string }>>;
   readonly issueText: (issueKey: string) => Promise<string>;
+  /** Plain text of one comment; used when a Jira event arrives without the comment body. */
+  readonly commentText: (issueKey: string, commentId: string) => Promise<string>;
   readonly comment: (issueKey: string, text: string) => Promise<void>;
 };
 
@@ -47,7 +49,9 @@ export const handleCommentEvent = async (
   const commentId = event.comment?.id;
   if (event.selfGenerated || !issueKey || !commentId) return 'ignored';
 
-  const detected = detectDecision(toText(event.comment?.body));
+  const inlineText = toText(event.comment?.body);
+  const text = inlineText || (await port.commentText(issueKey, commentId));
+  const detected = detectDecision(text);
   if (!detected) {
     const existing = await port.forIssue(issueKey);
     if (!existing.some((decision) => decision.commentId === commentId)) return 'ignored';

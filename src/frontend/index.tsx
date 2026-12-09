@@ -33,7 +33,7 @@ const DecisionCard = ({ decision, onRemove }: { decision: Decision; onRemove?: (
       <Inline space="space.100" alignBlock="center" spread="space-between">
         <Text weight="bold">{decision.statement}</Text>
         <Lozenge appearance={decision.source === 'comment' ? 'inprogress' : 'new'}>
-          {decision.source === 'comment' ? 'from comment' : 'logged'}
+          {decision.source === 'comment' ? 'comment' : 'logged'}
         </Lozenge>
       </Inline>
       <Text>{decision.rationale ? `Why: ${decision.rationale}` : 'No reason written down.'}</Text>
@@ -82,7 +82,7 @@ const App = () => {
     run(async () => {
       const response = await call<ScanResponse>('scan');
       setView(response.view);
-      setNotice(`Read ${response.scanned} comments, found ${response.stored} decision${response.stored === 1 ? '' : 's'}.`);
+      setNotice(`Read ${response.scanned} comment${response.scanned === 1 ? '' : 's'}, found ${response.stored} decision${response.stored === 1 ? '' : 's'}.`);
     });
 
   const log = () =>
