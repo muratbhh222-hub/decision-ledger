@@ -8,11 +8,10 @@ reopens a debate it already settled — or quietly undoes it.
 
 Decision Ledger catches those decisions as they are written and keeps them findable:
 
-- **Captures decisions automatically.** A Forge trigger reads every new or edited Jira comment.
+- **Captures decisions automatically.** A Forge trigger reads every new Jira comment.
   Sentences like "Decision: …", "We decided …", "Let's go with …" or German "Wir haben entschieden …"
   are stored with their reason, author, date and issue key. Ordinary chatter, questions
-  ("have we decided?") and negations ("not decided yet") are ignored. Edit a decision away and it is
-  removed from the ledger.
+  ("have we decided?") and negations ("not decided yet") are ignored.
 - **Answers "why?" with sources.** The **Decision Ledger Rovo agent** quotes the original decision,
   its reason and the issue it came from — and says plainly when nothing was recorded instead of
   guessing.
