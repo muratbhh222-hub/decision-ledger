@@ -1,0 +1,135 @@
+modules:
+  rovo:agent:
+    - key: decision-ledger-agent
+      name: Decision Ledger
+      description: Remembers why your team decided things in Jira and warns before you undo a past decision.
+      prompt: resource:agent-prompt;prompt.txt
+      conversationStarters:
+        - Why did we decide on our current approach here?
+        - Does this issue contradict an earlier decision?
+        - Log the decision we just made on this issue
+      actions:
+        - find-decisions
+        - check-conflicts
+        - log-decision
+
+  action:
+    - key: find-decisions
+      name: Find past decisions
+      function: findDecisionsFn
+      actionVerb: GET
+      description: |
+        Search the team's recorded decisions. Use it whenever the user asks why something is the way it is,
+        what was decided about a topic, or who decided it. Returns matching decisions with reason, issue key and date.
+      inputs:
+        question:
+          title: Question
+          type: string
+          required: true
+          description: The user's question or the topic to search for, e.g. "why Postgres".
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key to search in, e.g. DEV. Leave empty to use the current issue's project.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: A Jira issue key whose project should be searched.
+
+    - key: check-conflicts
+      name: Check proposal against past decisions
+      function: checkConflictsFn
+      actionVerb: GET
+      description: |
+        Check whether a proposal, a new issue or a planned change touches or contradicts decisions the team made earlier.
+        Use it before the user commits to a change, or when they ask if something was already decided.
+      inputs:
+        proposal:
+          title: Proposal
+          type: string
+          required: true
+          description: The planned change or the issue summary to check.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, e.g. DEV.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The issue the proposal belongs to.
+
+    - key: log-decision
+      name: Log a decision
+      function: logDecisionFn
+      actionVerb: CREATE
+      description: |
+        Record a decision the team just made, with its reason, on a Jira issue. Also posts a short note on the issue.
+        Only use it when the user clearly states a decision and asks to record it.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue the decision belongs to, e.g. DEV-12.
+        statement:
+          title: Decision
+          type: string
+          required: true
+          description: What was decided, in one sentence.
+        rationale:
+          title: Reason
+          type: string
+          required: false
+          description: Why it was decided.
+
+  trigger:
+    - key: comment-trigger
+      function: onCommentFn
+      events:
+        - avi:jira:commented:issue
+      filter:
+        ignoreSelf: true
+
+  jira:issuePanel:
+    - key: decision-ledger-panel
+      resource: panel
+      resolver:
+        function: panelResolverFn
+      render: native
+      title: Decision Ledger
+      icon: resource:icons;icon.svg
+
+  function:
+    - key: onCommentFn
+      handler: index.onComment
+    - key: findDecisionsFn
+      handler: index.findDecisions
+    - key: checkConflictsFn
+      handler: index.checkConflicts
+    - key: logDecisionFn
+      handler: index.recordDecision
+    - key: panelResolverFn
+      handler: index.panelResolver
+
+resources:
+  - key: panel
+    path: src/frontend/index.tsx
+  - key: agent-prompt
+    path: resources/agent
+  - key: icons
+    path: resources/icons
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+
+app:
+  runtime:
+    name: nodejs24.x
+  id: "ari:cloud:ecosystem::app/REPLACE-WITH-forge-register"
