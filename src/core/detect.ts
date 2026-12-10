@@ -21,7 +21,12 @@ const NOT_A_DECISION: readonly RegExp[] = [
   /\bundecided\b/i,
 ];
 
-const RATIONALE_SPLIT = /\s*(?:,\s*)?\b(?:because|since|due to|as it|so that|weil|da|denn|damit)\b\s*/i;
+/**
+ * "as it" and "da" are only causal after a comma ("…, as it supports joins" / "…, da Billing Joins braucht").
+ * Without one they are usually not a reason ("keep the API as it is", "dass wir da hart bleiben").
+ */
+const RATIONALE_SPLIT =
+  /\s*(?:,\s*\b(?:as it|da)|(?:,\s*)?\b(?:because|since|due to|so that|weil|denn|damit))\b\s*/i;
 const RATIONALE_SENTENCE = /^\s*(?:because|reason|why|rationale|grund|begründung|weil)\b\s*[:\-–]?\s*/i;
 const PREFIX = /^\s*(?:decision|decided|entscheidung|beschluss)\s*[:\-–]\s*/i;
 

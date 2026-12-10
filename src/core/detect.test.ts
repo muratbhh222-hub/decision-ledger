@@ -70,6 +70,22 @@ describe('detectDecision', () => {
     expect(detectDecision(text)).toEqual({ statement, rationale });
   });
 
+  it.each([
+    'We decided to keep the API as it is.',
+    'We decided to leave the config as it was before.',
+    'Wir haben entschieden, dass wir da hart bleiben.',
+    'Wir haben beschlossen, die Daten da zu lassen, wo sie sind.',
+  ])('does not cut a decision at a non-causal "as it" / "da": %s', (text) => {
+    expect(detectDecision(text)).toEqual({ statement: text, rationale: null });
+  });
+
+  it.each([
+    ['We decided to use Postgres, as it supports joins.', 'We decided to use Postgres', 'supports joins.'],
+    ['Wir nehmen Postgres, da Billing Joins braucht.', 'Wir nehmen Postgres', 'Billing Joins braucht.'],
+  ])('still splits a causal ", as it" / ", da" after a comma: %s', (text, statement, rationale) => {
+    expect(detectDecision(text)).toEqual({ statement, rationale });
+  });
+
   it('takes the reason from a following German "Begründung:" or "Grund -" sentence', () => {
     expect(detectDecision('Wir haben festgelegt, dass Tests Pflicht sind.\nBegründung: zu viele Bugs in Prod.')).toEqual({
       statement: 'Wir haben festgelegt, dass Tests Pflicht sind.',
