@@ -45,3 +45,9 @@ entschieden?").
    `claude mcp add --transport http decision-ledger https://mcp.atlassian.com/forge/ab46bc8b-f3ca-4e08-b7c8-b574f0048655`
 3. **Du** bestätigst den Atlassian-Login im Browser (OAuth-Fenster, Seite decisionledger-demo wählen).
 4. Ich frage über MCP: "Why are we on Postgres?" Kommt DEV-1 zurück, ist der MCP-Bonus belegt.
+
+## Ergebnis 10.12.2026
+
+Von Claude im Browser geprüft: Kein Rovo-Knopf in Jira (DEV-3), kein Chat und kein Rovo auf home.atlassian.com.
+Video also nach `DEMO_SCRIPT_NO_ROVO.md`. Der asUser-Filter lässt sich damit nur über MCP prüfen: erst der
+MCP-Test oben, dann Production neu deployen.
