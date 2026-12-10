@@ -34,7 +34,7 @@ It ignores ordinary chatter, questions ("have we decided?") and negations ("not 
 
 **3. Answers "why?" through Rovo.** The Decision Ledger Rovo agent answers questions like "Why are we on Postgres?" from the record. It quotes the decision, the reason and the issue key, and says plainly when nothing was recorded instead of guessing.
 
-**4. Works for other agents too.** `find-decisions`, `check-conflicts` and `log-decision` are reusable Rovo actions. Any other agent can ask the ledger "was this already decided?" before it suggests a change. The same three tools are exposed through a Rovo MCP server (`rovo:mcp`), so custom agents in Rovo Studio and MCP clients outside Atlassian can call them too.
+**4. Works for other agents too.** `find-decisions`, `check-conflicts` and `log-decision` are reusable Rovo actions. Any other agent can ask the ledger "was this already decided?" before it suggests a change. The same three tools are exposed through a Rovo MCP server (`rovo:mcp`), so custom agents in Rovo Studio and MCP clients outside Atlassian can call them too. Tested with Claude Code: asked over MCP whether moving billing data to MongoDB was already decided, it got DEV-1 back with the reason.
 
 **5. Respects Jira permissions.** The ledger is stored per app, but answers are not shared blindly: Rovo and MCP only return decisions from projects the person asking can browse in Jira. The check runs as that user. If it can't be made, nothing is shown.
 
