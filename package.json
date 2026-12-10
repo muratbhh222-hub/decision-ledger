@@ -7,7 +7,8 @@
   "scripts": {
     "test": "vitest run",
     "type-check": "tsc --noEmit",
-    "lint": "forge lint"
+    "lint": "forge lint",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@forge/api": "8.6.0",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@types/react": "18.3.32",
+    "@vitest/coverage-v8": "4.1.12",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }
