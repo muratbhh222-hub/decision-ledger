@@ -70,3 +70,27 @@ export const fetchCommentText = async (issueKey: string, commentId: string): Pro
   const comment = (await response.json()) as RawComment;
   return adfToText(comment.body);
 };
+
+const PROJECT_PAGE = 50;
+const MAX_PROJECT_PAGES = 20;
+
+/**
+ * Keys of the projects the person calling the app can browse. Runs as that user, so Jira itself decides
+ * what they may see; Rovo and MCP answers are filtered with it.
+ */
+export const visibleProjectKeys = async (): Promise<ReadonlySet<string>> => {
+  const keys = new Set<string>();
+  for (let page = 0; page < MAX_PROJECT_PAGES; page += 1) {
+    const startAt = String(page * PROJECT_PAGE);
+    const response = await api
+      .asUser()
+      .requestJira(route`/rest/api/3/project/search?startAt=${startAt}&maxResults=${String(PROJECT_PAGE)}`, {
+        headers: { Accept: 'application/json' },
+      });
+    await ensureOk(response, 'Reading your projects');
+    const result = (await response.json()) as { values?: Array<{ key?: string }>; isLast?: boolean };
+    (result.values ?? []).forEach((project) => project.key && keys.add(project.key));
+    if (result.isLast !== false || (result.values ?? []).length === 0) break;
+  }
+  return keys;
+};

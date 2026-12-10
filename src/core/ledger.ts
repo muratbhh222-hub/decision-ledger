@@ -71,11 +71,33 @@ export const handleCommentEvent = async (
   return 'stored';
 };
 
+export type CommentDeletedEvent = {
+  readonly issue?: { readonly key?: string };
+  readonly comment?: { readonly id?: string };
+};
+
+/** Deleted comment: the decision it recorded goes too, so the ledger never outlives its source. */
+export const handleCommentDeleted = async (port: LedgerPort, event: CommentDeletedEvent): Promise<CommentOutcome> => {
+  const issueKey = event.issue?.key;
+  const commentId = event.comment?.id;
+  if (!issueKey || !commentId) return 'ignored';
+  const existing = await port.forIssue(issueKey);
+  if (!existing.some((decision) => decision.commentId === commentId)) return 'ignored';
+  await port.remove({ issueKey, id: `c${commentId}` });
+  return 'removed';
+};
+
+/** Whether the person asking may see a project. Rovo and MCP callers only get decisions they could read in Jira. */
+export type ProjectAccess = (projectKey: string) => boolean;
+
+const ALLOW_ALL: ProjectAccess = () => true;
+
 type Scope = { readonly projectKey?: unknown; readonly issueKey?: unknown };
 
-const decisionsInScope = (port: LedgerPort, scope: Scope): Promise<Decision[]> => {
+const decisionsInScope = async (port: LedgerPort, scope: Scope, canSee: ProjectAccess): Promise<Decision[]> => {
   const projectKey = clean(scope.projectKey, 20).toUpperCase() || projectKeyOf(clean(scope.issueKey, 40));
-  return projectKey ? port.forProject(projectKey) : port.all();
+  const decisions = projectKey ? await port.forProject(projectKey) : await port.all();
+  return decisions.filter((decision) => canSee(decision.projectKey));
 };
 
 export type Answer = {
@@ -84,8 +106,12 @@ export type Answer = {
   readonly note: string;
 };
 
-export const answerQuestion = async (port: LedgerPort, input: Scope & { readonly question?: unknown }): Promise<Answer> => {
-  const decisions = await decisionsInScope(port, input);
+export const answerQuestion = async (
+  port: LedgerPort,
+  input: Scope & { readonly question?: unknown },
+  canSee: ProjectAccess = ALLOW_ALL,
+): Promise<Answer> => {
+  const decisions = await decisionsInScope(port, input, canSee);
   const matches = searchDecisions(decisions, clean(input.question));
   if (matches.length === 0) {
     return {
@@ -109,11 +135,14 @@ export const logDecision = async (
   port: LedgerPort,
   input: { issueKey?: unknown; statement?: unknown; rationale?: unknown; accountId?: string | null },
   now: Date,
+  canSee: ProjectAccess = ALLOW_ALL,
 ): Promise<LogResult> => {
   const issueKey = clean(input.issueKey, 40).toUpperCase();
   const statement = clean(input.statement, 280);
   const rationale = clean(input.rationale, 400);
-  if (!projectKeyOf(issueKey)) return { ok: false, error: 'A valid Jira issue key like DEV-12 is required.' };
+  const projectKey = projectKeyOf(issueKey);
+  if (!projectKey) return { ok: false, error: 'A valid Jira issue key like DEV-12 is required.' };
+  if (!canSee(projectKey)) return { ok: false, error: `You don't have access to project ${projectKey}.` };
   if (statement.length < 8) return { ok: false, error: 'Describe the decision in at least a short sentence.' };
 
   const decision = buildDecision({
@@ -134,8 +163,9 @@ export type ConflictCheck = { readonly related: readonly string[]; readonly note
 export const checkProposal = async (
   port: LedgerPort,
   input: Scope & { readonly proposal?: unknown },
+  canSee: ProjectAccess = ALLOW_ALL,
 ): Promise<ConflictCheck> => {
-  const related = findRelatedDecisions(await decisionsInScope(port, input), clean(input.proposal));
+  const related = findRelatedDecisions(await decisionsInScope(port, input, canSee), clean(input.proposal));
   return {
     related: related.map((match) => describeDecision(match.decision)),
     note: related.length

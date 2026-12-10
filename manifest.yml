@@ -1,4 +1,12 @@
 modules:
+  rovo:mcp:
+    - key: decision-ledger-mcp
+      name: Decision Ledger
+      tools:
+        - find-decisions
+        - check-conflicts
+        - log-decision
+
   rovo:agent:
     - key: decision-ledger-agent
       name: Decision Ledger
@@ -95,6 +103,10 @@ modules:
         - avi:jira:commented:issue
       filter:
         ignoreSelf: true
+    - key: comment-deleted-trigger
+      function: onCommentDeletedFn
+      events:
+        - avi:jira:deleted:comment
 
   jira:issuePanel:
     - key: decision-ledger-panel
@@ -108,6 +120,8 @@ modules:
   function:
     - key: onCommentFn
       handler: index.onComment
+    - key: onCommentDeletedFn
+      handler: index.onCommentDeleted
     - key: findDecisionsFn
       handler: index.findDecisions
     - key: checkConflictsFn
@@ -132,6 +146,13 @@ permissions:
     - storage:app
 
 app:
+  rovo:
+    tag: ledger
+    description: Remembers why your team decided things in Jira and warns before you undo a decision
+    keywords:
+      - decisions
+      - decision-log
+      - conflicts
   runtime:
     name: nodejs24.x
   id: ari:cloud:ecosystem::app/ab46bc8b-f3ca-4e08-b7c8-b574f0048655

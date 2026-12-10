@@ -20,6 +20,7 @@ welches Video-Skript wir nehmen.
 |---|---|
 | Agent antwortet mit DEV-1 und "billing needs joins" | `DEMO_SCRIPT.md` (mit Rovo) |
 | Chat da, aber kein Decision-Ledger-Agent | Screenshot schicken, ich prüfe die Installation |
+| Agent sagt "Couldn't confirm which Jira projects you can see" | Neuer Berechtigungs-Check hakt: Screenshot schicken, ich fixe das |
 | Kein Chat irgendwo | `DEMO_SCRIPT_NO_ROVO.md` (ohne Rovo-Chat) |
 
 Klick dabei **nicht** auf "Get Rovo", "Try" oder irgendetwas mit Testversion oder Bezahlen. Das legt eine
@@ -31,3 +32,16 @@ Die Jury installiert die **Production**-Version über den Installationslink. Auf
 die **Development**-Version, Production ist noch auf keiner Seite getestet. Beide nutzen denselben Code,
 das Risiko ist also klein. Ganz sicher wären wir mit einer zweiten kostenlosen Jira-Seite, auf der du den
 Link einmal selbst ausprobierst. Das kostet 10 Minuten, ist aber nicht für Donnerstag nötig.
+
+## MCP-Test (für den zweiten Bonus, 10 Minuten)
+
+Seit 10.12. gibt Decision Ledger seine drei Tools auch als MCP-Server frei. Damit kann sogar Claude Code die
+Entscheidungen abfragen. Das wäre die stärkste Szene fürs Video ("ein fremder Agent fragt: wurde das schon
+entschieden?").
+
+1. **Du** (Admin-Einstellung): https://admin.atlassian.com > Apps > Sites > decisionledger-demo >
+   Connected apps > Decision Ledger > Tools für externe MCP-Clients einschalten.
+2. **Ich** trage den Server in Claude Code ein:
+   `claude mcp add --transport http decision-ledger https://mcp.atlassian.com/forge/ab46bc8b-f3ca-4e08-b7c8-b574f0048655`
+3. **Du** bestätigst den Atlassian-Login im Browser (OAuth-Fenster, Seite decisionledger-demo wählen).
+4. Ich frage über MCP: "Why are we on Postgres?" Kommt DEV-1 zurück, ist der MCP-Bonus belegt.

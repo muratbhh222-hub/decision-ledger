@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { adfToText } from './adf';
-import { answerQuestion, checkProposal, handleCommentEvent, issueView, logDecision, scanIssue, type LedgerPort } from './ledger';
+import {
+  answerQuestion,
+  checkProposal,
+  handleCommentDeleted,
+  handleCommentEvent,
+  issueView,
+  logDecision,
+  scanIssue,
+  type LedgerPort,
+} from './ledger';
 import { projectKeyOf, storageKey } from './records';
 import type { Decision } from './types';
 
@@ -130,5 +139,52 @@ describe('scanIssue and issueView', () => {
     expect(view.decisions).toEqual([]);
     expect(view.related.map((d) => d.issueKey)).toEqual(['DEV-5']);
     expect(projectKeyOf(view.issueKey)).toBe('DEV');
+  });
+});
+
+describe('handleCommentDeleted', () => {
+  it('removes the decision a deleted comment had recorded', async () => {
+    const port = fakePort();
+    await handleCommentEvent(port, commentEvent(adf('Decision: use Postgres because billing needs joins.')), adfToText);
+    expect(await handleCommentDeleted(port, { issue: { key: 'DEV-3' }, comment: { id: '501' } })).toBe('removed');
+    expect(port.store.size).toBe(0);
+  });
+
+  it('ignores deleted comments that never held a decision', async () => {
+    const port = fakePort();
+    expect(await handleCommentDeleted(port, { issue: { key: 'DEV-3' }, comment: { id: '999' } })).toBe('ignored');
+  });
+});
+
+describe('project access', () => {
+  const onlyDev = (projectKey: string) => projectKey === 'DEV';
+
+  const portWithTwoProjects = async (): Promise<Fake> => {
+    const port = fakePort();
+    await logDecision(port, { issueKey: 'DEV-1', statement: 'Use Postgres for billing', rationale: 'joins' }, new Date('2026-11-01T00:00:00Z'));
+    await logDecision(port, { issueKey: 'HR-7', statement: 'Use Postgres for salaries', rationale: 'payroll audit' }, new Date('2026-11-02T00:00:00Z'));
+    return port;
+  };
+
+  it('answers only from projects the user can see', async () => {
+    const port = await portWithTwoProjects();
+    const answer = await answerQuestion(port, { question: 'Why Postgres?' }, onlyDev);
+    expect(answer.found).toBe(1);
+    expect(answer.decisions[0]).toContain('DEV-1');
+    expect(answer.decisions.join(' ')).not.toContain('HR-7');
+  });
+
+  it('checks proposals only against visible projects', async () => {
+    const port = await portWithTwoProjects();
+    const check = await checkProposal(port, { proposal: 'Move salaries away from Postgres' }, () => false);
+    expect(check.related).toEqual([]);
+  });
+
+  it('refuses to log a decision in a project the user cannot see', async () => {
+    const port = fakePort();
+    const result = await logDecision(port, { issueKey: 'HR-7', statement: 'Freeze salaries until audit' }, new Date(), onlyDev);
+    expect(result).toMatchObject({ ok: false });
+    expect(port.store.size).toBe(0);
+    expect(port.posted).toEqual([]);
   });
 });
